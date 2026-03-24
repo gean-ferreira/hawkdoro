@@ -1,6 +1,6 @@
 import sys
 import subprocess
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 
 class InputBlocker:
@@ -20,6 +20,7 @@ class InputBlocker:
         self._emergency_hotkey_raw: Optional[str] = None
         self._kbd_listener = None
         self._mouse_listener = None
+        self._mac_tap: Optional[Any] = None
         self._linux_device_ids: list[str] = []
 
         if sys.platform == "linux":
@@ -141,7 +142,7 @@ class InputBlocker:
                     "Could not create CGEventTap. "
                     "Grant Accessibility permission in System Preferences."
                 )
-            self._mac_tap = tap
+            self._mac_tap: Any = tap
             source = Quartz.CFMachPortCreateRunLoopSource(None, tap, 0)
             Quartz.CFRunLoopAddSource(
                 Quartz.CFRunLoopGetCurrent(),
@@ -150,9 +151,9 @@ class InputBlocker:
             )
             Quartz.CGEventTapEnable(tap, True)
         else:
-            if hasattr(self, "_mac_tap"):
+            if self._mac_tap is not None:
                 Quartz.CGEventTapEnable(self._mac_tap, False)
-                del self._mac_tap
+                self._mac_tap = None
 
     # ------------------------------------------------------------------
     # Linux (X11 only)

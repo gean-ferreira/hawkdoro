@@ -11,6 +11,7 @@ from src.timer import PomodoroTimer, TimerState
 from src.gui.overlay import BreakOverlay
 from src.gui.tray import TrayIcon
 from src.gui.main_window import MainWindow
+from src.utils import format_time
 
 
 def _resource_path(relative: str) -> str:
@@ -119,7 +120,7 @@ class HawkdoroApp:
     def _on_work_start(self) -> None:
         self._work_elapsed = 0.0
         total = self._cfg["work_duration_minutes"] * 60
-        self._update_tray(f"Working — {self._fmt(self._timer.remaining)}")
+        self._update_tray(f"Working — {format_time(self._timer.remaining)}")
         self._main_window.update_timer(TimerState.WORKING, self._timer.remaining, total)
 
     def _on_work_end(self) -> None:
@@ -150,11 +151,11 @@ class HawkdoroApp:
         state = self._timer.state
         if state == TimerState.WORKING:
             total = self._cfg["work_duration_minutes"] * 60
-            self._update_tray(f"Working — {self._fmt(remaining)}")
+            self._update_tray(f"Working — {format_time(remaining)}")
             self._main_window.update_timer(state, remaining, total)
         elif state == TimerState.BREAK:
             total = self._cfg["break_duration_minutes"] * 60
-            self._update_tray(f"Break — {self._fmt(remaining)}")
+            self._update_tray(f"Break — {format_time(remaining)}")
             self._main_window.update_timer(state, remaining, total)
 
     def _on_emergency(self) -> None:
@@ -211,8 +212,3 @@ class HawkdoroApp:
 
     def _update_tray(self, text: str) -> None:
         self._tray.update_tooltip(f"Hawkdoro — {text}")
-
-    @staticmethod
-    def _fmt(seconds: int) -> str:
-        m, s = divmod(max(0, seconds), 60)
-        return f"{m:02d}:{s:02d}"

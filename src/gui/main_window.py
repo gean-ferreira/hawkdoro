@@ -4,6 +4,7 @@ from typing import Callable, Optional
 
 from src.config import save_config
 from src.timer import TimerState
+from src.utils import format_time
 
 
 class CircleButton(tk.Canvas):
@@ -171,22 +172,13 @@ class MainWindow:
             self._status_label.config(fg=self.TEXT_DIM)
 
         # Countdown
-        m, s = divmod(max(0, remaining), 60)
-        self._countdown_var.set(f"{m:02d}:{s:02d}")
+        self._countdown_var.set(format_time(remaining))
 
         # Progress bar
         self._progress["value"] = ((total - remaining) / total * 100) if total > 0 else 0
 
         # Button states
         self._set_button_states(state)
-
-    def update_config(self, cfg: dict) -> None:
-        self._cfg = dict(cfg)
-        if self._win is None:
-            return
-        self._work_var.set(cfg["work_duration_minutes"])
-        self._break_var.set(cfg["break_duration_minutes"])
-        self._hotkey_var.set(cfg.get("emergency_hotkey", ""))
 
     # ------------------------------------------------------------------
     # Build
@@ -302,6 +294,11 @@ class MainWindow:
             bg=self.BG_RIGHT,
         ).grid(row=0, column=0, sticky="w", padx=24, pady=(24, 16))
 
+        self._build_duration_settings(frame)
+        self._build_hotkey_section(frame)
+        self._build_action_buttons(frame)
+
+    def _build_duration_settings(self, frame: tk.Frame) -> None:
         tk.Label(frame, text="Duração do Pomodoro", font=("Segoe UI", 10),
                  fg=self.TEXT_DIM, bg=self.BG_RIGHT).grid(
             row=1, column=0, sticky="w", padx=24, pady=(0, 4))
@@ -314,6 +311,7 @@ class MainWindow:
         self._break_var = tk.IntVar(value=self._cfg["break_duration_minutes"])
         self._build_stepper(frame, row=4, var=self._break_var, min_val=1, max_val=120)
 
+    def _build_hotkey_section(self, frame: tk.Frame) -> None:
         tk.Label(frame, text="Tecla de Emergência", font=("Segoe UI", 10),
                  fg=self.TEXT_DIM, bg=self.BG_RIGHT).grid(
             row=5, column=0, sticky="w", padx=24, pady=(14, 4))
@@ -338,6 +336,7 @@ class MainWindow:
                  font=("Segoe UI", 8), fg=self.TEXT_DIM, bg=self.BG_RIGHT).grid(
             row=7, column=0, sticky="w", padx=24)
 
+    def _build_action_buttons(self, frame: tk.Frame) -> None:
         btn_frame = tk.Frame(frame, bg=self.BG_RIGHT)
         btn_frame.grid(row=8, column=0, sticky="w", padx=24, pady=(20, 28))
 
@@ -407,15 +406,19 @@ class MainWindow:
         self._capturing_hotkey = True
         self._hotkey_var.set("")
 
+    _MOD_CTRL  = 0x4  # tkinter event.state bitmask for Control
+    _MOD_SHIFT = 0x1  # tkinter event.state bitmask for Shift
+    _MOD_ALT   = 0x8  # tkinter event.state bitmask for Alt
+
     def _capture_hotkey(self, event) -> str:
         if not self._capturing_hotkey:
             return
         parts = []
-        if event.state & 0x4:
+        if event.state & self._MOD_CTRL:
             parts.append("<ctrl>")
-        if event.state & 0x1:
+        if event.state & self._MOD_SHIFT:
             parts.append("<shift>")
-        if event.state & 0x8:
+        if event.state & self._MOD_ALT:
             parts.append("<alt>")
         key = event.keysym.lower()
         if key in ("control_l", "control_r", "shift_l", "shift_r", "alt_l", "alt_r"):

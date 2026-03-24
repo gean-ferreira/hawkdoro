@@ -1,5 +1,7 @@
 import tkinter as tk
-from typing import Optional
+from typing import Callable, Optional
+
+from src.utils import format_time
 
 
 class BreakOverlay:
@@ -13,7 +15,7 @@ class BreakOverlay:
     FG_COUNTDOWN = "#f5c518"
     FG_HINT = "#555577"
 
-    def __init__(self, root: tk.Tk, apply_icon=None):
+    def __init__(self, root: tk.Tk, apply_icon: Optional[Callable] = None):
         self._root = root
         self._apply_icon = apply_icon
         self._win: Optional[tk.Toplevel] = None
@@ -68,7 +70,7 @@ class BreakOverlay:
             bg=self.BG,
         ).grid(row=0, column=0, pady=(30, 5))
 
-        self._countdown_var = tk.StringVar(value=self._fmt(self._remaining))
+        self._countdown_var = tk.StringVar(value=format_time(self._remaining))
         tk.Label(
             win,
             textvariable=self._countdown_var,
@@ -106,12 +108,8 @@ class BreakOverlay:
     def _tick(self) -> None:
         if self._win is None:
             return
-        self._countdown_var.set(self._fmt(self._remaining))
+        self._countdown_var.set(format_time(self._remaining))
         if self._remaining > 0:
             self._remaining -= 1
             self._after_id = self._root.after(1000, self._tick)
 
-    @staticmethod
-    def _fmt(seconds: int) -> str:
-        m, s = divmod(max(0, seconds), 60)
-        return f"{m:02d}:{s:02d}"
