@@ -1,4 +1,4 @@
-# hawkdoro 🦅
+# Hawkdoro 🦅
 
 A Pomodoro-style productivity timer that lives in your system tray. It monitors your keyboard and mouse activity, automatically starts a focus session on your first interaction, and blocks all input when the session ends — forcing you to take a real break.
 
@@ -26,8 +26,8 @@ A Pomodoro-style productivity timer that lives in your system tray. It monitors 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/hawkdoro.git
-cd hawkdoro
+git clone https://github.com/your-username/Hawkdoro.git
+cd Hawkdoro
 ```
 
 ### 2. Create a virtual environment (recommended)
@@ -53,7 +53,7 @@ pip install -r requirements.txt
 python -m src.main
 ```
 
-A hawk icon will appear in your system tray. That's it — hawkdoro is running.
+A hawk icon will appear in your system tray. That's it — Hawkdoro is running.
 
 ---
 
@@ -61,26 +61,26 @@ A hawk icon will appear in your system tray. That's it — hawkdoro is running.
 
 ### Starting a session
 
-hawkdoro starts automatically on your first keyboard or mouse interaction. You don't need to press any button — just start working.
+Hawkdoro starts automatically on your first keyboard or mouse interaction. You don't need to press any button — just start working.
 
 The tray tooltip updates in real time:
 
-| Tooltip | Meaning |
-|---|---|
-| `hawkdoro — Idle — waiting for first interaction` | Ready, monitoring for activity |
-| `hawkdoro — Working — 24:32` | Focus session in progress |
-| `hawkdoro — Break — 04:58` | Break phase, input is blocked |
+| Tooltip                                           | Meaning                        |
+| ------------------------------------------------- | ------------------------------ |
+| `Hawkdoro — Idle — waiting for first interaction` | Ready, monitoring for activity |
+| `Hawkdoro — Working — 24:32`                      | Focus session in progress      |
+| `Hawkdoro — Break — 04:58`                        | Break phase, input is blocked  |
 
 ### System tray menu
 
 Right-click the tray icon to access:
 
-| Option | Action |
-|---|---|
-| **Show Config** | Open the settings window |
-| **Start / Stop** | Manually start or cancel the current session |
-| **Skip Break** | Immediately end the break and restore input |
-| **Quit** | Exit the app (input is always restored on exit) |
+| Option           | Action                                          |
+| ---------------- | ----------------------------------------------- |
+| **Show Config**  | Open the settings window                        |
+| **Start / Stop** | Manually start or cancel the current session    |
+| **Skip Break**   | Immediately end the break and restore input     |
+| **Quit**         | Exit the app (input is always restored on exit) |
 
 ### Emergency unblock
 
@@ -92,21 +92,21 @@ Press **`Ctrl+Shift+E`** at any time — even while input is blocked — to imme
 
 Open settings via the tray icon → **Show Config**.
 
-| Setting | Default | Description |
-|---|---|---|
-| Work duration | 25 min | Length of each focus session |
-| Break duration | 5 min | Length of each forced break |
-| Emergency hotkey | `Ctrl+Shift+E` | Global hotkey to unblock immediately |
-| Show fullscreen overlay | On | Display the break screen when blocked |
-| Enable statistics | On | Track and save your session history |
+| Setting                 | Default        | Description                           |
+| ----------------------- | -------------- | ------------------------------------- |
+| Work duration           | 25 min         | Length of each focus session          |
+| Break duration          | 5 min          | Length of each forced break           |
+| Emergency hotkey        | `Ctrl+Shift+E` | Global hotkey to unblock immediately  |
+| Show fullscreen overlay | On             | Display the break screen when blocked |
+| Enable statistics       | On             | Track and save your session history   |
 
 To change the emergency hotkey: click the hotkey field and press the key combination you want to use.
 
 Settings are saved automatically to:
 
-- **Windows:** `%APPDATA%\hawkdoro\config.json`
-- **macOS:** `~/Library/Application Support/hawkdoro/config.json`
-- **Linux:** `~/.config/hawkdoro/config.json`
+- **Windows:** `%APPDATA%\Hawkdoro\config.json`
+- **macOS:** `~/Library/Application Support/Hawkdoro/config.json`
+- **Linux:** `~/.config/Hawkdoro/config.json`
 
 ### Exporting statistics
 
@@ -123,18 +123,24 @@ In the settings window, click **Export Stats…** to save your session history a
 ## Platform notes
 
 ### Windows
+
 Full support. Input blocking uses the native `BlockInput` API — no admin rights required.
 
 ### macOS
+
 Input blocking requires **Accessibility permission**. On first run, go to:
-> System Settings → Privacy & Security → Accessibility → enable hawkdoro
+
+> System Settings → Privacy & Security → Accessibility → enable Hawkdoro
 
 ### Linux (X11)
+
 Input blocking uses `xinput`. Make sure it is installed:
+
 ```bash
 sudo apt install xinput   # Debian/Ubuntu
 sudo pacman -S xorg-xinput  # Arch
 ```
+
 Wayland is not supported in v1.
 
 ---
@@ -145,10 +151,10 @@ To generate a single `.exe` (Windows) that runs without Python installed:
 
 ```bash
 pip install pyinstaller
-pyinstaller hawkdoro.spec --clean
+pyinstaller Hawkdoro.spec --clean
 ```
 
-The executable will be at `dist/hawkdoro.exe`.
+The executable will be at `dist/Hawkdoro.exe`.
 
 > **Note:** Some antivirus tools may flag PyInstaller executables. This is a known false positive. The `--noupx` flag in the spec file reduces this likelihood.
 
@@ -165,8 +171,8 @@ python -m pytest tests/ -v
 ## Project structure
 
 ```
-hawkdoro/
-├── hawkdoro/
+Hawkdoro/
+├── Hawkdoro/
 │   ├── main.py           — Entry point
 │   ├── config.py         — Config load/save/validation
 │   ├── timer.py          — Pomodoro state machine
@@ -182,7 +188,7 @@ hawkdoro/
 ├── tests/
 ├── assets/
 ├── requirements.txt
-└── hawkdoro.spec         — PyInstaller packaging config
+└── Hawkdoro.spec         — PyInstaller packaging config
 ```
 
 ---

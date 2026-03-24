@@ -5,7 +5,7 @@ from pathlib import Path
 
 from platformdirs import user_config_dir
 
-APP_NAME = "hawkdoro"
+APP_NAME = "Hawkdoro"
 
 DEFAULT_CONFIG = {
     "work_duration_minutes": 25,

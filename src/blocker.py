@@ -47,7 +47,7 @@ class InputBlocker:
                 self._linux_block(True)
             self._blocked = True
         except Exception as exc:
-            print(f"[hawkdoro] Warning: could not block input: {exc}")
+            print(f"[Hawkdoro] Warning: could not block input: {exc}")
 
     def unblock(self) -> None:
         if not self._blocked:
