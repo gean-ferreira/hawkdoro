@@ -1,18 +1,16 @@
 import os
 import sys
 import tkinter as tk
-from typing import Optional
 
 from src.blocker import InputBlocker
-from src.config import load_config, save_config
+from src.config import load_config
 from src.hotkey import EmergencyHotkey
 from src.monitor import InteractionMonitor
 from src.stats import export_csv, record_session
 from src.timer import PomodoroTimer, TimerState
 from src.gui.overlay import BreakOverlay
 from src.gui.tray import TrayIcon
-from src.gui.config_screen import ConfigScreen
-from src.gui.work_timer import WorkTimerWindow
+from src.gui.main_window import MainWindow
 
 
 def _resource_path(relative: str) -> str:
@@ -36,11 +34,9 @@ class HawkdoroApp:
         self._cfg = load_config()
         self._work_elapsed = 0.0
         self._break_elapsed = 0.0
-        self._config_screen: Optional[ConfigScreen] = None
 
         self._blocker = InputBlocker()
         self._overlay = BreakOverlay(self._root)
-        self._work_timer = WorkTimerWindow(self._root)
 
         self._timer = PomodoroTimer(
             root=self._root,
@@ -63,17 +59,25 @@ class HawkdoroApp:
             callback=lambda: self._root.after(0, self._on_emergency),
         )
 
+        self._main_window = MainWindow(
+            root=self._root,
+            current_config=self._cfg,
+            on_start_stop=self._on_tray_start_stop,
+            on_reset=self._on_reset,
+            on_config_save=self._apply_config,
+            on_export_stats=export_csv,
+        )
+
         icon_path = _resource_path(os.path.join("..", "..", "assets", "icon.png"))
         if not os.path.exists(icon_path):
             icon_path = None
 
         self._tray = TrayIcon(
             root=self._root,
-            on_show_config=self._show_config,
+            on_open=self._main_window.show,
             on_start_stop=self._on_tray_start_stop,
             on_skip_break=self._on_emergency,
             on_quit=self._on_close,
-            on_show_timer=self._show_work_timer,
             icon_path=icon_path,
         )
 
@@ -83,37 +87,35 @@ class HawkdoroApp:
 
         self._update_tray("Idle — waiting for first interaction")
 
-    def _show_work_timer(self) -> None:
-        if self._timer.state == TimerState.WORKING:
-            self._work_timer.show()
-
     def _on_first_interaction(self) -> None:
         if self._timer.state == TimerState.IDLE:
             self._timer.start_work_phase()
 
     def _on_work_start(self) -> None:
         self._work_elapsed = 0.0
+        total = self._cfg["work_duration_minutes"] * 60
         self._update_tray(f"Working — {self._fmt(self._timer.remaining)}")
+        self._main_window.update_timer(TimerState.WORKING, self._timer.remaining, total)
 
     def _on_work_end(self) -> None:
         self._work_elapsed = self._cfg["work_duration_minutes"] * 60.0
-        self._work_timer.hide()
         hotkey_combo = self._cfg.get("emergency_hotkey", "<ctrl>+<shift>+e")
         self._blocker.block(
             emergency_hotkey=hotkey_combo,
             emergency_callback=lambda: self._root.after(0, self._on_emergency),
         )
         if self._cfg.get("show_overlay", True):
-            hotkey_display = self._cfg.get("emergency_hotkey", "<ctrl>+<shift>+e")
             self._overlay.show(
                 self._cfg["break_duration_minutes"] * 60,
-                emergency_hotkey=hotkey_display,
+                emergency_hotkey=hotkey_combo,
             )
         self._monitor.stop()
         self._update_tray("Break — input blocked")
 
     def _on_break_start(self) -> None:
         self._break_elapsed = 0.0
+        total = self._cfg["break_duration_minutes"] * 60
+        self._main_window.update_timer(TimerState.BREAK, total, total)
 
     def _on_break_end(self) -> None:
         self._break_elapsed = self._cfg["break_duration_minutes"] * 60.0
@@ -122,10 +124,13 @@ class HawkdoroApp:
     def _on_tick(self, remaining: int) -> None:
         state = self._timer.state
         if state == TimerState.WORKING:
+            total = self._cfg["work_duration_minutes"] * 60
             self._update_tray(f"Working — {self._fmt(remaining)}")
-            self._work_timer.update(remaining)
+            self._main_window.update_timer(state, remaining, total)
         elif state == TimerState.BREAK:
+            total = self._cfg["break_duration_minutes"] * 60
             self._update_tray(f"Break — {self._fmt(remaining)}")
+            self._main_window.update_timer(state, remaining, total)
 
     def _on_emergency(self) -> None:
         if self._timer.state == TimerState.BREAK or self._blocker.is_blocked:
@@ -146,32 +151,23 @@ class HawkdoroApp:
             )
 
         self._monitor.start()
+        self._main_window.update_timer(TimerState.IDLE, 0, 0)
         self._update_tray("Idle — waiting for first interaction")
 
     def _on_tray_start_stop(self) -> None:
         if self._timer.state == TimerState.IDLE:
             self._timer.start_work_phase()
         else:
+            self._on_reset()
+
+    def _on_reset(self) -> None:
+        if self._timer.state != TimerState.IDLE:
             self._timer.stop()
             self._blocker.unblock()
             self._overlay.hide()
             self._monitor.start()
+            self._main_window.update_timer(TimerState.IDLE, 0, 0)
             self._update_tray("Idle — waiting for first interaction")
-
-    def _show_config(self) -> None:
-        if self._config_screen is not None:
-            try:
-                self._config_screen.lift()
-                return
-            except tk.TclError:
-                self._config_screen = None
-
-        self._config_screen = ConfigScreen(
-            root=self._root,
-            current_config=self._cfg,
-            on_save=self._apply_config,
-            on_export_stats=export_csv,
-        )
 
     def _apply_config(self, new_cfg: dict) -> None:
         self._cfg = new_cfg

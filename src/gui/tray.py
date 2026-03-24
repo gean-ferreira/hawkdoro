@@ -25,24 +25,23 @@ class TrayIcon:
     """
     System tray icon using pystray.
     Runs in its own daemon thread. All GUI callbacks are routed via root.after.
+    Double-clicking the tray icon (or "Open" menu item) calls on_open.
     """
 
     def __init__(
         self,
         root,
-        on_show_config: Callable,
+        on_open: Callable,
         on_start_stop: Callable,
         on_skip_break: Callable,
         on_quit: Callable,
-        on_show_timer: Callable,
         icon_path: Optional[str] = None,
     ):
         self._root = root
-        self._on_show_config = on_show_config
+        self._on_open = on_open
         self._on_start_stop = on_start_stop
         self._on_skip_break = on_skip_break
         self._on_quit = on_quit
-        self._on_show_timer = on_show_timer
         self._icon_path = icon_path
         self._icon: Optional["pystray.Icon"] = None
 
@@ -53,8 +52,7 @@ class TrayIcon:
 
         image = self._load_icon()
         menu = pystray.Menu(
-            pystray.MenuItem("Show Timer", self._cb_show_timer),
-            pystray.MenuItem("Show Config", self._cb_show_config),
+            pystray.MenuItem("Open", self._cb_open, default=True),
             pystray.MenuItem("Start / Stop", self._cb_start_stop),
             pystray.MenuItem("Skip Break", self._cb_skip_break),
             pystray.Menu.SEPARATOR,
@@ -73,11 +71,8 @@ class TrayIcon:
         if self._icon is not None:
             self._icon.title = text
 
-    def _cb_show_timer(self, icon, item):
-        self._root.after(0, self._on_show_timer)
-
-    def _cb_show_config(self, icon, item):
-        self._root.after(0, self._on_show_config)
+    def _cb_open(self, icon, item):
+        self._root.after(0, self._on_open)
 
     def _cb_start_stop(self, icon, item):
         self._root.after(0, self._on_start_stop)
