@@ -1,8 +1,8 @@
 import csv
 import json
+import sys
 from datetime import datetime, date
 from pathlib import Path
-from typing import Optional
 
 from src.config import config_dir
 
@@ -43,6 +43,7 @@ def _read_sessions() -> list[dict]:
                 try:
                     sessions.append(json.loads(line))
                 except json.JSONDecodeError:
+                    print("[Hawkdoro] Warning: skipped malformed session entry", file=sys.stderr)
                     continue
     return sessions
 

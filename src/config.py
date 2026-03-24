@@ -17,10 +17,21 @@ DEFAULT_CONFIG = {
     "schema_version": 1,
 }
 
+def _valid_hotkey(v: object) -> bool:
+    if not isinstance(v, str) or not v:
+        return False
+    try:
+        from pynput import keyboard as kb
+        kb.HotKey.parse(v)
+        return True
+    except Exception:
+        return False
+
+
 VALIDATORS = {
     "work_duration_minutes": lambda v: isinstance(v, int) and 1 <= v <= 480,
     "break_duration_minutes": lambda v: isinstance(v, int) and 1 <= v <= 120,
-    "emergency_hotkey": lambda v: isinstance(v, str) and len(v) > 0,
+    "emergency_hotkey": _valid_hotkey,
     "show_overlay": lambda v: isinstance(v, bool),
     "overlay_opacity": lambda v: isinstance(v, (int, float)) and 0.5 <= v <= 1.0,
     "stats_enabled": lambda v: isinstance(v, bool),
