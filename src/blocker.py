@@ -81,10 +81,13 @@ class InputBlocker:
             # kb.HotKey + listener.canonical() normalises ctrl_l/ctrl_r → ctrl, etc.
             hotkey_inst = None
             if self._emergency_callback and self._emergency_hotkey_raw:
-                hotkey_inst = kb.HotKey(
-                    kb.HotKey.parse(self._emergency_hotkey_raw),
-                    self._emergency_callback,
-                )
+                try:
+                    hotkey_inst = kb.HotKey(
+                        kb.HotKey.parse(self._emergency_hotkey_raw),
+                        self._emergency_callback,
+                    )
+                except ValueError:
+                    print(f"[Hawkdoro] Invalid emergency hotkey {self._emergency_hotkey_raw!r}, blocking without hotkey support")
 
             # Use a list so the closures below can reference the listener after creation.
             _listener_ref: list = [None]

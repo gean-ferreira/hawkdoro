@@ -18,8 +18,11 @@ class EmergencyHotkey:
         self._hotkeys: Optional[keyboard.GlobalHotKeys] = None
 
     def start(self) -> None:
-        self._hotkeys = keyboard.GlobalHotKeys({self._combo: self._callback})
-        self._hotkeys.start()
+        try:
+            self._hotkeys = keyboard.GlobalHotKeys({self._combo: self._callback})
+            self._hotkeys.start()
+        except Exception:
+            print(f"[Hawkdoro] Could not register hotkey: {self._combo!r}")
 
     def stop(self) -> None:
         if self._hotkeys is not None:

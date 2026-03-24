@@ -424,7 +424,13 @@ class MainWindow:
         if key in ("control_l", "control_r", "shift_l", "shift_r", "alt_l", "alt_r"):
             return "break"
         parts.append(key)
-        self._hotkey_var.set("+".join(parts))
+        formatted = "+".join(parts)
+        try:
+            from pynput import keyboard as kb
+            kb.HotKey.parse(formatted)
+            self._hotkey_var.set(formatted)
+        except Exception:
+            self._hotkey_var.set("")
         self._capturing_hotkey = False
         return "break"
 
