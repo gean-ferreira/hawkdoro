@@ -12,6 +12,7 @@ from src.timer import PomodoroTimer, TimerState
 from src.gui.overlay import BreakOverlay
 from src.gui.tray import TrayIcon
 from src.gui.config_screen import ConfigScreen
+from src.gui.work_timer import WorkTimerWindow
 
 
 def _resource_path(relative: str) -> str:
@@ -39,6 +40,7 @@ class HawkdoroApp:
 
         self._blocker = InputBlocker()
         self._overlay = BreakOverlay(self._root)
+        self._work_timer = WorkTimerWindow(self._root)
 
         self._timer = PomodoroTimer(
             root=self._root,
@@ -71,6 +73,7 @@ class HawkdoroApp:
             on_start_stop=self._on_tray_start_stop,
             on_skip_break=self._on_emergency,
             on_quit=self._on_close,
+            on_show_timer=self._show_work_timer,
             icon_path=icon_path,
         )
 
@@ -79,6 +82,10 @@ class HawkdoroApp:
         self._monitor.start()
 
         self._update_tray("Idle — waiting for first interaction")
+
+    def _show_work_timer(self) -> None:
+        if self._timer.state == TimerState.WORKING:
+            self._work_timer.show()
 
     def _on_first_interaction(self) -> None:
         if self._timer.state == TimerState.IDLE:
@@ -90,6 +97,7 @@ class HawkdoroApp:
 
     def _on_work_end(self) -> None:
         self._work_elapsed = self._cfg["work_duration_minutes"] * 60.0
+        self._work_timer.hide()
         self._blocker.block()
         if self._cfg.get("show_overlay", True):
             hotkey_display = self._cfg.get("emergency_hotkey", "<ctrl>+<shift>+e")
@@ -111,6 +119,7 @@ class HawkdoroApp:
         state = self._timer.state
         if state == TimerState.WORKING:
             self._update_tray(f"Working — {self._fmt(remaining)}")
+            self._work_timer.update(remaining)
         elif state == TimerState.BREAK:
             self._update_tray(f"Break — {self._fmt(remaining)}")
 

@@ -1,11 +1,10 @@
-import sys
 import tkinter as tk
 from typing import Optional
 
 
 class BreakOverlay:
     """
-    Fullscreen blocking overlay shown during the break phase.
+    Centered blocking dialog shown during the break phase.
     Displays a countdown timer and an emergency-unblock hint.
     """
 
@@ -50,78 +49,56 @@ class BreakOverlay:
         self._win = tk.Toplevel(self._root)
         win = self._win
 
-        win.overrideredirect(True)
+        win.title("hawkdoro — Break Time")
         win.configure(bg=self.BG)
-
-        sw = win.winfo_screenwidth()
-        sh = win.winfo_screenheight()
-        win.geometry(f"{sw}x{sh}+0+0")
-
+        win.resizable(False, False)
         win.attributes("-topmost", True)
-        if sys.platform == "win32":
-            win.attributes("-fullscreen", True)
-            self._win_force_topmost()
 
         # --- layout ---
-        win.rowconfigure(0, weight=1)
-        win.rowconfigure(1, weight=0)
-        win.rowconfigure(2, weight=1)
-        win.rowconfigure(3, weight=0)
         win.columnconfigure(0, weight=1)
 
         tk.Label(
             win,
             text="BREAK TIME",
-            font=("Segoe UI", 48, "bold"),
+            font=("Segoe UI", 36, "bold"),
             fg=self.FG_TITLE,
             bg=self.BG,
-        ).grid(row=0, column=0, sticky="s", pady=(0, 10))
+        ).grid(row=0, column=0, pady=(30, 5))
 
         self._countdown_var = tk.StringVar(value=self._fmt(self._remaining))
         tk.Label(
             win,
             textvariable=self._countdown_var,
-            font=("Segoe UI", 72, "bold"),
+            font=("Segoe UI", 56, "bold"),
             fg=self.FG_COUNTDOWN,
             bg=self.BG,
-        ).grid(row=1, column=0)
+        ).grid(row=1, column=0, pady=(0, 10))
 
         tk.Label(
             win,
             text="Step away and rest. Input is blocked.",
-            font=("Segoe UI", 18),
+            font=("Segoe UI", 13),
             fg=self.FG_TITLE,
             bg=self.BG,
-        ).grid(row=2, column=0, sticky="n", pady=(10, 0))
+        ).grid(row=2, column=0, pady=(0, 5))
 
         tk.Label(
             win,
             text=f"Emergency unblock: {self._emergency_hotkey}",
-            font=("Segoe UI", 12),
+            font=("Segoe UI", 10),
             fg=self.FG_HINT,
             bg=self.BG,
-        ).grid(row=3, column=0, sticky="se", padx=20, pady=10)
+        ).grid(row=3, column=0, sticky="e", padx=20, pady=(0, 20))
+
+        # center on screen after widgets are laid out
+        win.update_idletasks()
+        sw = win.winfo_screenwidth()
+        sh = win.winfo_screenheight()
+        w = win.winfo_width()
+        h = win.winfo_height()
+        win.geometry(f"+{(sw - w) // 2}+{(sh - h) // 2}")
 
         win.grab_set()
-
-    def _win_force_topmost(self) -> None:
-        """On Windows, push the window above the taskbar using SetWindowPos."""
-        try:
-            import ctypes
-            self._root.after(50, self._do_win_topmost)
-        except Exception:
-            pass
-
-    def _do_win_topmost(self) -> None:
-        try:
-            import ctypes
-            if self._win is None:
-                return
-            hwnd = ctypes.windll.user32.FindWindowW(None, self._win.title() or "")
-            if hwnd:
-                ctypes.windll.user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0043)
-        except Exception:
-            pass
 
     def _tick(self) -> None:
         if self._win is None:
