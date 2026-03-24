@@ -6,6 +6,95 @@ from src.config import save_config
 from src.timer import TimerState
 
 
+class CircleButton(tk.Canvas):
+    """
+    Circular icon button drawn on a Canvas.
+    Supports hover/press/disabled states with smooth color transitions.
+    """
+
+    def __init__(
+        self,
+        parent,
+        text: str,
+        size: int = 56,
+        normal_bg: str = "#21262d",
+        hover_bg: str = "#3d4a5c",
+        disabled_bg: str = "#161b22",
+        fg: str = "#e0e0e0",
+        disabled_fg: str = "#3d4450",
+        icon_hover_fg: Optional[str] = None,
+        command: Optional[Callable] = None,
+        bg_outer: str = "#0d1117",
+    ):
+        super().__init__(parent, width=size, height=size,
+                         bg=bg_outer, highlightthickness=0, cursor="hand2")
+        self._text = text
+        self._size = size
+        self._normal_bg = normal_bg
+        self._hover_bg = hover_bg
+        self._disabled_bg = disabled_bg
+        self._fg = fg
+        self._disabled_fg = disabled_fg
+        self._icon_hover_fg = icon_hover_fg or fg
+        self._command = command
+        self._enabled = True
+        self._hovering = False
+
+        r = size - 2
+        self._oval = self.create_oval(2, 2, r, r, fill=normal_bg, outline="")
+        self._icon = self.create_text(
+            size // 2 + 1, size // 2,
+            text=text,
+            font=("Segoe UI", 18),
+            fill=fg,
+        )
+
+        self.bind("<Enter>", self._on_enter)
+        self.bind("<Leave>", self._on_leave)
+        self.bind("<Button-1>", self._on_press)
+        self.bind("<ButtonRelease-1>", self._on_release)
+
+    def set_state(self, enabled: bool) -> None:
+        self._enabled = enabled
+        if enabled:
+            self.itemconfig(self._oval, fill=self._normal_bg)
+            self.itemconfig(self._icon, fill=self._fg)
+            self.config(cursor="hand2")
+        else:
+            self._hovering = False
+            self.itemconfig(self._oval, fill=self._disabled_bg)
+            self.itemconfig(self._icon, fill=self._disabled_fg)
+            self.config(cursor="")
+
+    def _on_enter(self, _e) -> None:
+        if not self._enabled:
+            return
+        self._hovering = True
+        self.itemconfig(self._oval, fill=self._hover_bg)
+        self.itemconfig(self._icon, fill=self._icon_hover_fg)
+
+    def _on_leave(self, _e) -> None:
+        self._hovering = False
+        if not self._enabled:
+            return
+        self.itemconfig(self._oval, fill=self._normal_bg)
+        self.itemconfig(self._icon, fill=self._fg)
+
+    def _on_press(self, _e) -> None:
+        if self._enabled:
+            self.itemconfig(self._oval, fill=self._disabled_bg)
+
+    def _on_release(self, _e) -> None:
+        if not self._enabled:
+            return
+        fill = self._hover_bg if self._hovering else self._normal_bg
+        icon_fill = self._icon_hover_fg if self._hovering else self._fg
+        self.itemconfig(self._oval, fill=fill)
+        self.itemconfig(self._icon, fill=icon_fill)
+        if self._command:
+            self._command()
+
+
 class MainWindow:
     """
     Unified main window: timer display (left) + settings panel (right).
@@ -31,6 +120,7 @@ class MainWindow:
         on_reset: Callable,
         on_config_save: Callable[[dict], None],
         on_export_stats: Callable[[str], None],
+        apply_icon: Optional[Callable] = None,
     ):
         self._root = root
         self._cfg = dict(current_config)
@@ -38,6 +128,7 @@ class MainWindow:
         self._reset_cb = on_reset
         self._config_save_cb = on_config_save
         self._export_stats_cb = on_export_stats
+        self._apply_icon = apply_icon
         self._win: Optional[tk.Toplevel] = None
         self._capturing_hotkey = False
 
@@ -104,10 +195,12 @@ class MainWindow:
     def _build(self) -> None:
         self._win = tk.Toplevel(self._root)
         win = self._win
-        win.title("hawkdoro")
+        win.title("Hawkdoro")
         win.configure(bg=self.BG)
         win.resizable(False, False)
         win.protocol("WM_DELETE_WINDOW", self.hide)
+        if self._apply_icon:
+            self._apply_icon(win)
 
         style = ttk.Style(win)
         style.theme_use("default")
@@ -172,27 +265,31 @@ class MainWindow:
         btn_frame = tk.Frame(frame, bg=self.BG_LEFT)
         btn_frame.grid(row=3, column=0, pady=(24, 36))
 
-        btn_kw = dict(
-            font=("Segoe UI", 20),
-            fg=self.TEXT,
-            bg=self.BTN_BG,
-            activeforeground=self.TEXT,
-            activebackground=self.BTN_ACTIVE,
-            relief="flat",
-            bd=0,
-            padx=14,
-            pady=6,
-            cursor="hand2",
-            width=2,
+        BTN_SIZE = 56
+        self._btn_start = CircleButton(
+            btn_frame, "▶", BTN_SIZE,
+            normal_bg="#21262d", hover_bg=self.ACCENT,
+            disabled_bg="#161b22", fg=self.TEXT, disabled_fg="#3d4450",
+            icon_hover_fg="#0d1117", command=self._start_stop_cb,
+            bg_outer=self.BG_LEFT,
         )
-        self._btn_start = tk.Button(btn_frame, text="▶", command=self._start_stop_cb, **btn_kw)
-        self._btn_start.grid(row=0, column=0, padx=8)
+        self._btn_start.grid(row=0, column=0, padx=7)
 
-        self._btn_stop = tk.Button(btn_frame, text="⏹", command=self._start_stop_cb, **btn_kw)
-        self._btn_stop.grid(row=0, column=1, padx=8)
+        self._btn_stop = CircleButton(
+            btn_frame, "⏹", BTN_SIZE,
+            normal_bg="#21262d", hover_bg="#3d4a5c",
+            disabled_bg="#161b22", fg=self.TEXT, disabled_fg="#3d4450",
+            command=self._start_stop_cb, bg_outer=self.BG_LEFT,
+        )
+        self._btn_stop.grid(row=0, column=1, padx=7)
 
-        self._btn_reset = tk.Button(btn_frame, text="↺", command=self._reset_cb, **btn_kw)
-        self._btn_reset.grid(row=0, column=2, padx=8)
+        self._btn_reset = CircleButton(
+            btn_frame, "↺", BTN_SIZE,
+            normal_bg="#21262d", hover_bg="#3d4a5c",
+            disabled_bg="#161b22", fg=self.TEXT, disabled_fg="#3d4450",
+            command=self._reset_cb, bg_outer=self.BG_LEFT,
+        )
+        self._btn_reset.grid(row=0, column=2, padx=7)
 
     def _build_right(self, frame: tk.Frame) -> None:
         frame.columnconfigure(0, weight=1)
@@ -294,17 +391,17 @@ class MainWindow:
         if not hasattr(self, "_btn_start"):
             return
         if state == TimerState.IDLE:
-            self._btn_start.config(state="normal", fg=self.TEXT)
-            self._btn_stop.config(state="disabled", fg=self.TEXT_DIM)
-            self._btn_reset.config(state="disabled", fg=self.TEXT_DIM)
+            self._btn_start.set_state(True)
+            self._btn_stop.set_state(False)
+            self._btn_reset.set_state(False)
         elif state == TimerState.WORKING:
-            self._btn_start.config(state="disabled", fg=self.TEXT_DIM)
-            self._btn_stop.config(state="normal", fg=self.TEXT)
-            self._btn_reset.config(state="normal", fg=self.TEXT)
+            self._btn_start.set_state(False)
+            self._btn_stop.set_state(True)
+            self._btn_reset.set_state(True)
         else:  # BREAK
-            self._btn_start.config(state="disabled", fg=self.TEXT_DIM)
-            self._btn_stop.config(state="disabled", fg=self.TEXT_DIM)
-            self._btn_reset.config(state="disabled", fg=self.TEXT_DIM)
+            self._btn_start.set_state(False)
+            self._btn_stop.set_state(False)
+            self._btn_reset.set_state(False)
 
     def _on_hotkey_focus(self, _event) -> None:
         self._capturing_hotkey = True

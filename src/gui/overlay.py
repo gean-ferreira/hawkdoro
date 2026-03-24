@@ -13,8 +13,9 @@ class BreakOverlay:
     FG_COUNTDOWN = "#f5c518"
     FG_HINT = "#555577"
 
-    def __init__(self, root: tk.Tk):
+    def __init__(self, root: tk.Tk, apply_icon=None):
         self._root = root
+        self._apply_icon = apply_icon
         self._win: Optional[tk.Toplevel] = None
         self._after_id: Optional[str] = None
         self._remaining = 0
@@ -49,10 +50,12 @@ class BreakOverlay:
         self._win = tk.Toplevel(self._root)
         win = self._win
 
-        win.title("hawkdoro — Break Time")
+        win.title("Hawkdoro — Break Time")
         win.configure(bg=self.BG)
         win.resizable(False, False)
         win.attributes("-topmost", True)
+        if self._apply_icon:
+            self._apply_icon(win)
 
         # --- layout ---
         win.columnconfigure(0, weight=1)

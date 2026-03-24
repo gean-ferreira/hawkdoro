@@ -47,7 +47,7 @@ class TrayIcon:
 
     def start(self) -> None:
         if pystray is None:
-            print("[hawkdoro] pystray not available — no tray icon.")
+            print("[Hawkdoro] pystray not available — no tray icon.")
             return
 
         image = self._load_icon()
@@ -58,7 +58,7 @@ class TrayIcon:
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Quit", self._cb_quit),
         )
-        self._icon = pystray.Icon("hawkdoro", image, "hawkdoro — Idle", menu)
+        self._icon = pystray.Icon("Hawkdoro", image, "Hawkdoro — Idle", menu)
         thread = threading.Thread(target=self._icon.run, daemon=True)
         thread.start()
 
@@ -86,7 +86,9 @@ class TrayIcon:
     def _load_icon(self) -> "Image.Image":
         if self._icon_path:
             try:
-                return Image.open(self._icon_path)
+                img = Image.open(self._icon_path).convert("RGBA")
+                img = img.resize((256, 256), Image.LANCZOS)
+                return img
             except Exception:
                 pass
         return _make_default_icon()

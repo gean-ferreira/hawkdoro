@@ -14,7 +14,11 @@ from src.gui.main_window import MainWindow
 
 
 def _resource_path(relative: str) -> str:
-    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    if hasattr(sys, "_MEIPASS"):
+        base = sys._MEIPASS
+    else:
+        # dev mode: go up from src/gui/ to project root
+        base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     return os.path.join(base, relative)
 
 
@@ -28,15 +32,16 @@ class HawkdoroApp:
     def __init__(self, root: tk.Tk):
         self._root = root
         self._root.withdraw()
-        self._root.title("hawkdoro")
+        self._root.title("Hawkdoro")
         self._root.protocol("WM_DELETE_WINDOW", self._on_close)
+        self._set_app_icon()
 
         self._cfg = load_config()
         self._work_elapsed = 0.0
         self._break_elapsed = 0.0
 
         self._blocker = InputBlocker()
-        self._overlay = BreakOverlay(self._root)
+        self._overlay = BreakOverlay(self._root, apply_icon=self.apply_icon)
 
         self._timer = PomodoroTimer(
             root=self._root,
@@ -66,9 +71,10 @@ class HawkdoroApp:
             on_reset=self._on_reset,
             on_config_save=self._apply_config,
             on_export_stats=export_csv,
+            apply_icon=self.apply_icon,
         )
 
-        icon_path = _resource_path(os.path.join("..", "..", "assets", "icon.png"))
+        icon_path = _resource_path(os.path.join("assets", "icon.png"))
         if not os.path.exists(icon_path):
             icon_path = None
 
@@ -86,6 +92,25 @@ class HawkdoroApp:
         self._monitor.start()
 
         self._update_tray("Idle — waiting for first interaction")
+
+    def _set_app_icon(self) -> None:
+        ico_path = _resource_path(os.path.join("assets", "icon.ico"))
+        png_path = _resource_path(os.path.join("assets", "icon.png"))
+        self._ico_path = ico_path if os.path.exists(ico_path) else None
+        self._png_path = png_path if os.path.exists(png_path) else None
+
+    def apply_icon(self, win: tk.Wm) -> None:
+        """Apply hawk icon to any Toplevel or root window."""
+        try:
+            from PIL import Image, ImageTk
+            path = self._png_path or self._ico_path
+            if path:
+                img = Image.open(path).resize((256, 256), Image.LANCZOS)
+                photo = ImageTk.PhotoImage(img)
+                win.iconphoto(False, photo)
+                win._icon_photo = photo  # type: ignore[attr-defined]
+        except Exception:
+            pass
 
     def _on_first_interaction(self) -> None:
         if self._timer.state == TimerState.IDLE:
@@ -185,7 +210,7 @@ class HawkdoroApp:
         self._root.destroy()
 
     def _update_tray(self, text: str) -> None:
-        self._tray.update_tooltip(f"hawkdoro — {text}")
+        self._tray.update_tooltip(f"Hawkdoro — {text}")
 
     @staticmethod
     def _fmt(seconds: int) -> str:
