@@ -98,7 +98,11 @@ class HawkdoroApp:
     def _on_work_end(self) -> None:
         self._work_elapsed = self._cfg["work_duration_minutes"] * 60.0
         self._work_timer.hide()
-        self._blocker.block()
+        hotkey_combo = self._cfg.get("emergency_hotkey", "<ctrl>+<shift>+e")
+        self._blocker.block(
+            emergency_hotkey=hotkey_combo,
+            emergency_callback=lambda: self._root.after(0, self._on_emergency),
+        )
         if self._cfg.get("show_overlay", True):
             hotkey_display = self._cfg.get("emergency_hotkey", "<ctrl>+<shift>+e")
             self._overlay.show(

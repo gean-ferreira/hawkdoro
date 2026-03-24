@@ -1,19 +1,25 @@
 import sys
 import subprocess
-from typing import Optional
+from typing import Callable, Optional
 
 
 class InputBlocker:
     """
     Platform-specific system-wide input blocking.
 
-    Windows : ctypes BlockInput(True/False) — no elevation required.
+    Windows : pynput Listener(suppress=True) — no elevation required.
+              Emergency hotkey is detected internally so it still fires while blocked.
     macOS   : CGEventTapCreate (requires Accessibility permission).
     Linux   : xinput --disable/--enable per device (X11 only).
     """
 
     def __init__(self):
         self._blocked = False
+        self._emergency_callback: Optional[Callable] = None
+        self._emergency_keys: set = set()
+        self._pressed: set = set()
+        self._kbd_listener = None
+        self._mouse_listener = None
         self._linux_device_ids: list[str] = []
 
         if sys.platform == "linux":
@@ -23,9 +29,15 @@ class InputBlocker:
     # Public API
     # ------------------------------------------------------------------
 
-    def block(self) -> None:
+    def block(
+        self,
+        emergency_hotkey: Optional[str] = None,
+        emergency_callback: Optional[Callable] = None,
+    ) -> None:
         if self._blocked:
             return
+        self._emergency_callback = emergency_callback
+        self._emergency_keys = self._parse_combo(emergency_hotkey) if emergency_hotkey else set()
         try:
             if sys.platform == "win32":
                 self._win_block(True)
@@ -49,18 +61,54 @@ class InputBlocker:
                 self._linux_block(False)
         finally:
             self._blocked = False
+            self._emergency_callback = None
+            self._emergency_keys = set()
+            self._pressed.clear()
 
     @property
     def is_blocked(self) -> bool:
         return self._blocked
 
     # ------------------------------------------------------------------
-    # Windows
+    # Windows — pynput suppress
     # ------------------------------------------------------------------
 
     def _win_block(self, block: bool) -> None:
-        import ctypes
-        ctypes.windll.user32.BlockInput(bool(block))
+        from pynput import keyboard as kb, mouse as ms
+
+        if block:
+            self._pressed.clear()
+            self._kbd_listener = kb.Listener(
+                on_press=self._on_key_press,
+                on_release=self._on_key_release,
+                suppress=True,
+            )
+            self._mouse_listener = ms.Listener(
+                suppress=True,
+            )
+            self._kbd_listener.start()
+            self._mouse_listener.start()
+        else:
+            if self._kbd_listener is not None:
+                self._kbd_listener.stop()
+                self._kbd_listener = None
+            if self._mouse_listener is not None:
+                self._mouse_listener.stop()
+                self._mouse_listener = None
+
+    def _on_key_press(self, key) -> None:
+        self._pressed.add(key)
+        if self._emergency_keys and self._emergency_keys <= self._pressed:
+            if self._emergency_callback:
+                self._emergency_callback()
+
+    def _on_key_release(self, key) -> None:
+        self._pressed.discard(key)
+
+    @staticmethod
+    def _parse_combo(combo: str) -> set:
+        from pynput.keyboard import HotKey
+        return set(HotKey.parse(combo))
 
     # ------------------------------------------------------------------
     # macOS
