@@ -8,7 +8,8 @@ class InputBlocker:
     Platform-specific system-wide input blocking.
 
     Windows : pynput Listener(suppress=True) — no elevation required.
-              Emergency hotkey is detected internally so it still fires while blocked.
+              Emergency hotkey is detected via kb.HotKey + listener.canonical()
+              so left/right modifier variants are normalized correctly.
     macOS   : CGEventTapCreate (requires Accessibility permission).
     Linux   : xinput --disable/--enable per device (X11 only).
     """
@@ -16,8 +17,7 @@ class InputBlocker:
     def __init__(self):
         self._blocked = False
         self._emergency_callback: Optional[Callable] = None
-        self._emergency_keys: set = set()
-        self._pressed: set = set()
+        self._emergency_hotkey_raw: Optional[str] = None
         self._kbd_listener = None
         self._mouse_listener = None
         self._linux_device_ids: list[str] = []
@@ -37,7 +37,7 @@ class InputBlocker:
         if self._blocked:
             return
         self._emergency_callback = emergency_callback
-        self._emergency_keys = self._parse_combo(emergency_hotkey) if emergency_hotkey else set()
+        self._emergency_hotkey_raw = emergency_hotkey
         try:
             if sys.platform == "win32":
                 self._win_block(True)
@@ -62,8 +62,7 @@ class InputBlocker:
         finally:
             self._blocked = False
             self._emergency_callback = None
-            self._emergency_keys = set()
-            self._pressed.clear()
+            self._emergency_hotkey_raw = None
 
     @property
     def is_blocked(self) -> bool:
@@ -77,15 +76,34 @@ class InputBlocker:
         from pynput import keyboard as kb, mouse as ms
 
         if block:
-            self._pressed.clear()
+            # Build a HotKey instance for the emergency combo.
+            # kb.HotKey + listener.canonical() normalises ctrl_l/ctrl_r → ctrl, etc.
+            hotkey_inst = None
+            if self._emergency_callback and self._emergency_hotkey_raw:
+                hotkey_inst = kb.HotKey(
+                    kb.HotKey.parse(self._emergency_hotkey_raw),
+                    self._emergency_callback,
+                )
+
+            # Use a list so the closures below can reference the listener after creation.
+            _listener_ref: list = [None]
+
+            def on_press(key):
+                if hotkey_inst and _listener_ref[0]:
+                    hotkey_inst.press(_listener_ref[0].canonical(key))
+
+            def on_release(key):
+                if hotkey_inst and _listener_ref[0]:
+                    hotkey_inst.release(_listener_ref[0].canonical(key))
+
             self._kbd_listener = kb.Listener(
-                on_press=self._on_key_press,
-                on_release=self._on_key_release,
+                on_press=on_press,
+                on_release=on_release,
                 suppress=True,
             )
-            self._mouse_listener = ms.Listener(
-                suppress=True,
-            )
+            _listener_ref[0] = self._kbd_listener
+
+            self._mouse_listener = ms.Listener(suppress=True)
             self._kbd_listener.start()
             self._mouse_listener.start()
         else:
@@ -95,20 +113,6 @@ class InputBlocker:
             if self._mouse_listener is not None:
                 self._mouse_listener.stop()
                 self._mouse_listener = None
-
-    def _on_key_press(self, key) -> None:
-        self._pressed.add(key)
-        if self._emergency_keys and self._emergency_keys <= self._pressed:
-            if self._emergency_callback:
-                self._emergency_callback()
-
-    def _on_key_release(self, key) -> None:
-        self._pressed.discard(key)
-
-    @staticmethod
-    def _parse_combo(combo: str) -> set:
-        from pynput.keyboard import HotKey
-        return set(HotKey.parse(combo))
 
     # ------------------------------------------------------------------
     # macOS
