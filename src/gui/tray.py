@@ -47,18 +47,18 @@ class TrayIcon:
 
     def start(self) -> None:
         if pystray is None:
-            print("[Hawkdoro] pystray not available — no tray icon.")
+            print("[Hawkdoro] pystray indisponível — sem ícone na bandeja.")
             return
 
         image = self._load_icon()
         menu = pystray.Menu(
-            pystray.MenuItem("Open", self._cb_open, default=True),
-            pystray.MenuItem("Start / Stop", self._cb_start_stop),
-            pystray.MenuItem("Skip Break", self._cb_skip_break),
+            pystray.MenuItem("Abrir", self._cb_open, default=True),
+            pystray.MenuItem("Iniciar / Parar", self._cb_start_stop),
+            pystray.MenuItem("Pular Pausa", self._cb_skip_break),
             pystray.Menu.SEPARATOR,
-            pystray.MenuItem("Quit", self._cb_quit),
+            pystray.MenuItem("Sair", self._cb_quit),
         )
-        self._icon = pystray.Icon("Hawkdoro", image, "Hawkdoro — Idle", menu)
+        self._icon = pystray.Icon("Hawkdoro", image, "Hawkdoro — Aguardando", menu)
         thread = threading.Thread(target=self._icon.run, daemon=True)
         thread.start()
 

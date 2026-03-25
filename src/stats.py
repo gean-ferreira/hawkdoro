@@ -43,7 +43,7 @@ def _read_sessions() -> list[dict]:
                 try:
                     sessions.append(json.loads(line))
                 except json.JSONDecodeError:
-                    print("[Hawkdoro] Warning: skipped malformed session entry", file=sys.stderr)
+                    print("[Hawkdoro] Aviso: entrada de sessão malformada ignorada", file=sys.stderr)
                     continue
     return sessions
 

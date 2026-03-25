@@ -92,7 +92,7 @@ class HawkdoroApp:
         self._hotkey.start()
         self._monitor.start()
 
-        self._update_tray("Idle — waiting for first interaction")
+        self._update_tray("Aguardando — primeira interação")
 
     def _set_app_icon(self) -> None:
         ico_path = _resource_path(os.path.join("assets", "icon.ico"))
@@ -120,7 +120,7 @@ class HawkdoroApp:
     def _on_work_start(self) -> None:
         self._work_elapsed = 0.0
         total = self._cfg["work_duration_minutes"] * 60
-        self._update_tray(f"Working — {format_time(self._timer.remaining)}")
+        self._update_tray(f"Trabalhando — {format_time(self._timer.remaining)}")
         self._main_window.update_timer(TimerState.WORKING, self._timer.remaining, total)
 
     def _on_work_end(self) -> None:
@@ -136,7 +136,7 @@ class HawkdoroApp:
                 emergency_hotkey=hotkey_combo,
             )
         self._monitor.stop()
-        self._update_tray("Break — input blocked")
+        self._update_tray("Pausa — input bloqueado")
 
     def _on_break_start(self) -> None:
         self._break_elapsed = 0.0
@@ -151,11 +151,11 @@ class HawkdoroApp:
         state = self._timer.state
         if state == TimerState.WORKING:
             total = self._cfg["work_duration_minutes"] * 60
-            self._update_tray(f"Working — {format_time(remaining)}")
+            self._update_tray(f"Trabalhando — {format_time(remaining)}")
             self._main_window.update_timer(state, remaining, total)
         elif state == TimerState.BREAK:
             total = self._cfg["break_duration_minutes"] * 60
-            self._update_tray(f"Break — {format_time(remaining)}")
+            self._update_tray(f"Pausa — {format_time(remaining)}")
             self._main_window.update_timer(state, remaining, total)
 
     def _on_emergency(self) -> None:
@@ -178,7 +178,7 @@ class HawkdoroApp:
 
         self._monitor.start()
         self._main_window.update_timer(TimerState.IDLE, 0, 0)
-        self._update_tray("Idle — waiting for first interaction")
+        self._update_tray("Aguardando — primeira interação")
 
     def _on_tray_start_stop(self) -> None:
         if self._timer.state == TimerState.IDLE:
@@ -193,7 +193,7 @@ class HawkdoroApp:
             self._overlay.hide()
             self._monitor.start()
             self._main_window.update_timer(TimerState.IDLE, 0, 0)
-            self._update_tray("Idle — waiting for first interaction")
+            self._update_tray("Aguardando — primeira interação")
 
     def _apply_config(self, new_cfg: dict) -> None:
         self._cfg = new_cfg

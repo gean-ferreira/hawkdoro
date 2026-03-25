@@ -22,7 +22,7 @@ class EmergencyHotkey:
             self._hotkeys = keyboard.GlobalHotKeys({self._combo: self._callback})
             self._hotkeys.start()
         except Exception:
-            print(f"[Hawkdoro] Could not register hotkey: {self._combo!r}")
+            print(f"[Hawkdoro] Não foi possível registrar hotkey: {self._combo!r}")
 
     def stop(self) -> None:
         if self._hotkeys is not None:

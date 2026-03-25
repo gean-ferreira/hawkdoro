@@ -52,7 +52,7 @@ class BreakOverlay:
         self._win = tk.Toplevel(self._root)
         win = self._win
 
-        win.title("Hawkdoro — Break Time")
+        win.title("Hawkdoro — Pausa")
         win.configure(bg=self.BG)
         win.resizable(False, False)
         win.attributes("-topmost", True)
@@ -64,7 +64,7 @@ class BreakOverlay:
 
         tk.Label(
             win,
-            text="BREAK TIME",
+            text="HORA DA PAUSA",
             font=("Segoe UI", 36, "bold"),
             fg=self.FG_TITLE,
             bg=self.BG,
@@ -81,7 +81,7 @@ class BreakOverlay:
 
         tk.Label(
             win,
-            text="Step away and rest. Input is blocked.",
+            text="Afaste-se e descanse. O input está bloqueado.",
             font=("Segoe UI", 13),
             fg=self.FG_TITLE,
             bg=self.BG,
@@ -89,7 +89,7 @@ class BreakOverlay:
 
         tk.Label(
             win,
-            text=f"Emergency unblock: {self._emergency_hotkey}",
+            text=f"Desbloqueio de emergência: {self._emergency_hotkey}",
             font=("Segoe UI", 10),
             fg=self.FG_HINT,
             bg=self.BG,

@@ -48,7 +48,7 @@ class InputBlocker:
                 self._linux_block(True)
             self._blocked = True
         except Exception as exc:
-            print(f"[Hawkdoro] Warning: could not block input: {exc}")
+            print(f"[Hawkdoro] Aviso: não foi possível bloquear o input: {exc}")
 
     def unblock(self) -> None:
         if not self._blocked:
@@ -87,7 +87,7 @@ class InputBlocker:
                         self._emergency_callback,
                     )
                 except ValueError:
-                    print(f"[Hawkdoro] Invalid emergency hotkey {self._emergency_hotkey_raw!r}, blocking without hotkey support")
+                    print(f"[Hawkdoro] Hotkey de emergência inválida {self._emergency_hotkey_raw!r}, bloqueando sem suporte a hotkey")
 
             # Use a list so the closures below can reference the listener after creation.
             _listener_ref: list = [None]

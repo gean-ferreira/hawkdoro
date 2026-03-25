@@ -352,7 +352,7 @@ class MainWindow:
             pady=5,
             cursor="hand2",
         )
-        tk.Button(btn_frame, text="Export Stats…", command=self._handle_export, **btn_kw).pack(side="left", padx=(0, 8))
+        tk.Button(btn_frame, text="Exportar Stats…", command=self._handle_export, **btn_kw).pack(side="left", padx=(0, 8))
         tk.Button(btn_frame, text="Aplicar", command=self._handle_apply, **btn_kw).pack(side="left")
 
     def _build_stepper(self, frame: tk.Frame, row: int, var: tk.IntVar, min_val: int, max_val: int) -> None:
@@ -457,7 +457,7 @@ class MainWindow:
         if path:
             try:
                 self._export_stats_cb(path)
-                messagebox.showinfo("Concluído", f"Stats salvo em:\n{path}", parent=self._win)
+                messagebox.showinfo("Concluído", f"Estatísticas salvas em:\n{path}", parent=self._win)
             except Exception as exc:
                 messagebox.showerror("Erro ao exportar", str(exc), parent=self._win)
 
