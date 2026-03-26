@@ -1,166 +1,166 @@
 # Hawkdoro 🦅
 
-A Pomodoro-style productivity timer that lives in your system tray. It monitors your keyboard and mouse activity, automatically starts a focus session on your first interaction, and blocks all input when the session ends — forcing you to take a real break.
+Um timer de produtividade no estilo Pomodoro. Ele monitora sua atividade de teclado e mouse, inicia automaticamente uma sessão de foco na primeira interação e bloqueia toda a entrada quando a sessão termina — forçando você a fazer uma pausa de verdade.
 
 ---
 
-## How it works
+## Como funciona
 
-1. **Launch the app** — it hides in the system tray, waiting silently.
-2. **Start working** — the moment you press a key or move the mouse, a 25-minute countdown begins.
-3. **Session ends** — the screen is covered by a fullscreen break overlay and all input is blocked.
-4. **Take your break** — after 5 minutes, input is automatically restored and the next cycle begins.
-5. **Emergency unblock** — if you need to get back immediately, press `Ctrl+Shift+E` at any time.
+1. **Abra o app** — ele se esconde na bandeja do sistema, aguardando silenciosamente.
+2. **Comece a trabalhar** — no momento em que você pressionar uma tecla ou mover o mouse, uma contagem regressiva de 25 minutos começa.
+3. **Sessão termina** — a tela é coberta por um overlay de pausa em tela cheia e toda a entrada é bloqueada.
+4. **Descanse** — após 5 minutos, a entrada é restaurada automaticamente e o próximo ciclo começa.
+5. **Desbloqueio de emergência** — se precisar voltar imediatamente, pressione `Ctrl+Shift+E` a qualquer momento.
 
 ---
 
-## Requirements
+## Requisitos
 
 - **Python 3.10+**
-- **Windows 10/11** (primary support; macOS and Linux are also supported with minor caveats)
+- **Windows 10/11** (suporte principal; macOS e Linux também são suportados com pequenas ressalvas)
 
 ---
 
-## Installation
+## Instalação
 
-### 1. Clone the repository
+### 1. Clone o repositório
 
 ```bash
 git clone https://github.com/your-username/Hawkdoro.git
 cd Hawkdoro
 ```
 
-### 2. Create a virtual environment (recommended)
+### 2. Crie um ambiente virtual (recomendado)
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it:
+Ative-o:
 
 - **Windows:** `.venv\Scripts\activate`
 - **macOS/Linux:** `source .venv/bin/activate`
 
-### 3. Install dependencies
+### 3. Instale as dependências
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Run the app
+### 4. Execute o app
 
 ```bash
 python -m src.main
 ```
 
-A hawk icon will appear in your system tray. That's it — Hawkdoro is running.
+Um ícone de falcão aparecerá na bandeja do sistema. É isso — o Hawkdoro está rodando.
 
 ---
 
-## Usage
+## Uso
 
-### Starting a session
+### Iniciando uma sessão
 
-Hawkdoro starts automatically on your first keyboard or mouse interaction. You don't need to press any button — just start working.
+O Hawkdoro inicia automaticamente na sua primeira interação com teclado ou mouse. Você não precisa pressionar nenhum botão — apenas comece a trabalhar.
 
-The tray tooltip updates in real time:
+O tooltip da bandeja é atualizado em tempo real:
 
-| Tooltip                                           | Meaning                        |
-| ------------------------------------------------- | ------------------------------ |
-| `Hawkdoro — Idle — waiting for first interaction` | Ready, monitoring for activity |
-| `Hawkdoro — Working — 24:32`                      | Focus session in progress      |
-| `Hawkdoro — Break — 04:58`                        | Break phase, input is blocked  |
+| Tooltip                                              | Significado                          |
+| ---------------------------------------------------- | ------------------------------------ |
+| `Hawkdoro — Ocioso — aguardando primeira interação`  | Pronto, monitorando atividade        |
+| `Hawkdoro — Trabalhando — 24:32`                     | Sessão de foco em andamento          |
+| `Hawkdoro — Pausa — 04:58`                           | Fase de pausa, entrada está bloqueada |
 
-### System tray menu
+### Menu da bandeja do sistema
 
-Right-click the tray icon to access:
+Clique com o botão direito no ícone da bandeja para acessar:
 
-| Option           | Action                                          |
-| ---------------- | ----------------------------------------------- |
-| **Show Config**  | Open the settings window                        |
-| **Start / Stop** | Manually start or cancel the current session    |
-| **Skip Break**   | Immediately end the break and restore input     |
-| **Quit**         | Exit the app (input is always restored on exit) |
+| Opção                 | Ação                                                    |
+| --------------------- | ------------------------------------------------------- |
+| **Mostrar Config**    | Abrir a janela de configurações                         |
+| **Iniciar / Parar**   | Iniciar ou cancelar manualmente a sessão atual          |
+| **Pular Pausa**       | Encerrar a pausa imediatamente e restaurar a entrada    |
+| **Sair**              | Fechar o app (a entrada é sempre restaurada ao sair)    |
 
-### Emergency unblock
+### Desbloqueio de emergência
 
-Press **`Ctrl+Shift+E`** at any time — even while input is blocked — to immediately end the break and restore full control. This hotkey is configurable in settings.
+Pressione **`Ctrl+Shift+E`** a qualquer momento — mesmo enquanto a entrada estiver bloqueada — para encerrar imediatamente a pausa e restaurar o controle total. Esse atalho é configurável nas configurações.
 
 ---
 
-## Configuration
+## Configuração
 
-Open settings via the tray icon → **Show Config**.
+Abra as configurações pelo ícone da bandeja → **Mostrar Config**.
 
-| Setting                 | Default        | Description                           |
-| ----------------------- | -------------- | ------------------------------------- |
-| Work duration           | 25 min         | Length of each focus session          |
-| Break duration          | 5 min          | Length of each forced break           |
-| Emergency hotkey        | `Ctrl+Shift+E` | Global hotkey to unblock immediately  |
-| Show fullscreen overlay | On             | Display the break screen when blocked |
-| Enable statistics       | On             | Track and save your session history   |
+| Configuração              | Padrão         | Descrição                                        |
+| ------------------------- | -------------- | ------------------------------------------------ |
+| Duração do trabalho       | 25 min         | Duração de cada sessão de foco                   |
+| Duração da pausa          | 5 min          | Duração de cada pausa forçada                    |
+| Atalho de emergência      | `Ctrl+Shift+E` | Atalho global para desbloquear imediatamente     |
+| Mostrar overlay tela cheia| Ativado        | Exibir a tela de pausa quando bloqueado          |
+| Ativar estatísticas       | Ativado        | Registrar e salvar o histórico de sessões        |
 
-To change the emergency hotkey: click the hotkey field and press the key combination you want to use.
+Para alterar o atalho de emergência: clique no campo do atalho e pressione a combinação de teclas desejada.
 
-Settings are saved automatically to:
+As configurações são salvas automaticamente em:
 
 - **Windows:** `%APPDATA%\Hawkdoro\config.json`
 - **macOS:** `~/Library/Application Support/Hawkdoro/config.json`
 - **Linux:** `~/.config/Hawkdoro/config.json`
 
-### Exporting statistics
+### Exportando estatísticas
 
-In the settings window, click **Export Stats…** to save your session history as a CSV file. Each row contains:
+Na janela de configurações, clique em **Exportar Stats…** para salvar seu histórico de sessões como um arquivo CSV. Cada linha contém:
 
-- Date and time
-- Work minutes completed
-- Break minutes completed
-- Whether the session completed naturally
-- Whether the emergency hotkey was used
+- Data e hora
+- Minutos de trabalho concluídos
+- Minutos de pausa concluídos
+- Se a sessão foi concluída naturalmente
+- Se o atalho de emergência foi usado
 
 ---
 
-## Platform notes
+## Notas de plataforma
 
 ### Windows
 
-Full support. Input blocking uses the native `BlockInput` API — no admin rights required.
+Suporte completo. O bloqueio de entrada usa a API nativa `BlockInput` — sem necessidade de direitos de administrador.
 
 ### macOS
 
-Input blocking requires **Accessibility permission**. On first run, go to:
+O bloqueio de entrada requer **permissão de Acessibilidade**. Na primeira execução, acesse:
 
-> System Settings → Privacy & Security → Accessibility → enable Hawkdoro
+> System Settings → Privacy & Security → Accessibility → habilitar Hawkdoro
 
 ### Linux (X11)
 
-Input blocking uses `xinput`. Make sure it is installed:
+O bloqueio de entrada usa `xinput`. Certifique-se de que está instalado:
 
 ```bash
 sudo apt install xinput   # Debian/Ubuntu
 sudo pacman -S xorg-xinput  # Arch
 ```
 
-Wayland is not supported in v1.
+Wayland não é suportado na v1.
 
 ---
 
-## Building a standalone executable
+## Gerando executável standalone
 
-To generate a single `.exe` (Windows) that runs without Python installed:
+Para gerar um único `.exe` (Windows) que roda sem o Python instalado:
 
 ```bash
 pip install pyinstaller
 pyinstaller Hawkdoro.spec --clean
 ```
 
-The executable will be at `dist/Hawkdoro.exe`.
+O executável estará em `dist/Hawkdoro.exe`.
 
-> **Note:** Some antivirus tools may flag PyInstaller executables. This is a known false positive. The `--noupx` flag in the spec file reduces this likelihood.
+> **Nota:** Alguns antivírus podem sinalizar executáveis do PyInstaller. Isso é um falso positivo conhecido. O flag `--noupx` no arquivo spec reduz essa probabilidade.
 
 ---
 
-## Running tests
+## Executando testes
 
 ```bash
 python -m pytest tests/ -v
@@ -168,31 +168,31 @@ python -m pytest tests/ -v
 
 ---
 
-## Project structure
+## Estrutura do projeto
 
 ```
 Hawkdoro/
 ├── Hawkdoro/
-│   ├── main.py           — Entry point
-│   ├── config.py         — Config load/save/validation
-│   ├── timer.py          — Pomodoro state machine
-│   ├── monitor.py        — Keyboard/mouse interaction detector
-│   ├── hotkey.py         — Global emergency hotkey
-│   ├── blocker.py        — System-wide input blocking
-│   ├── stats.py          — Session statistics
+│   ├── main.py           — Ponto de entrada
+│   ├── config.py         — Carregamento/salvamento/validação de config
+│   ├── timer.py          — State machine do Pomodoro
+│   ├── monitor.py        — Detector de interação teclado/mouse
+│   ├── hotkey.py         — Atalho global de emergência
+│   ├── blocker.py        — Bloqueio de entrada do sistema
+│   ├── stats.py          — Estatísticas de sessão
 │   └── gui/
-│       ├── app.py        — Main application wiring
-│       ├── overlay.py    — Fullscreen break overlay
-│       ├── tray.py       — System tray icon
-│       └── config_screen.py — Settings window
+│       ├── app.py        — Orquestração principal do app
+│       ├── overlay.py    — Overlay de pausa em tela cheia
+│       ├── tray.py       — Ícone da bandeja do sistema
+│       └── config_screen.py — Janela de configurações
 ├── tests/
 ├── assets/
 ├── requirements.txt
-└── Hawkdoro.spec         — PyInstaller packaging config
+└── Hawkdoro.spec         — Config de empacotamento PyInstaller
 ```
 
 ---
 
-## License
+## Licença
 
 MIT
